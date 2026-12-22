@@ -23,6 +23,7 @@ import {
 } from './game/rules';
 import { getInitialFixtureRound, pickLocalAdaptiveRound } from './game/sampleDeck';
 import { dojoAudio } from './game/sound';
+import { HomeScreen } from './components/HomeScreen';
 import { WorkspaceHeader } from './components/WorkspaceHeader';
 import { MessageInspector } from './components/MessageInspector';
 import { VerdictPanel } from './components/VerdictPanel';
@@ -47,16 +48,83 @@ class RateLimitError extends Error {
   }
 }
 
+interface SessionNonce {
+  nonce: string;
+  expiresAt: number;
+}
+
+// Strictly in-memory session nonce cache (never persisted to localStorage or sessionStorage)
+let cachedSessionNonce: SessionNonce | null = null;
+let inFlightNonceRequest: Promise<string> | null = null;
+
+async function ensureSessionNonce(forceRefresh = false): Promise<string> {
+  if (!forceRefresh && cachedSessionNonce && cachedSessionNonce.expiresAt - Date.now() > 30_000) {
+    return cachedSessionNonce.nonce;
+  }
+
+  if (forceRefresh) {
+    cachedSessionNonce = null;
+  }
+
+  if (!inFlightNonceRequest) {
+    inFlightNonceRequest = (async () => {
+      const res = await fetch('/api/session', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        throw new Error('Could not establish round session.');
+      }
+      const data = (await res.json()) as { nonce?: unknown; expiresAt?: unknown };
+      if (
+        typeof data.nonce !== 'string' ||
+        data.nonce.length < 24 ||
+        typeof data.expiresAt !== 'number' ||
+        !Number.isFinite(data.expiresAt)
+      ) {
+        throw new Error('Invalid session token received.');
+      }
+      cachedSessionNonce = { nonce: data.nonce, expiresAt: data.expiresAt };
+      return data.nonce;
+    })().finally(() => {
+      inFlightNonceRequest = null;
+    });
+  }
+
+  return inFlightNonceRequest;
+}
+
+function parseRetryAfterSeconds(response: Response, payloadSec?: unknown): number {
+  if (typeof payloadSec === 'number' && Number.isFinite(payloadSec) && payloadSec > 0) {
+    return Math.min(120, Math.ceil(payloadSec));
+  }
+  const headerVal = response.headers.get('Retry-After');
+  if (headerVal) {
+    const parsed = Number(headerVal);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.min(120, Math.ceil(parsed));
+    }
+  }
+  return 30;
+}
+
 async function fetchRoundBatch(
   count: number,
   roundNumber: number,
   profile: WeaknessProfile,
-  excludeIds: string[]
+  excludeIds: string[],
+  retriedNonce = false
 ): Promise<RoundResponse> {
   const { focusTypes, subtletyLevel } = getAdaptiveFocus(profile, roundNumber);
+  const nonce = await ensureSessionNonce(retriedNonce);
   const response = await fetch('/api/round', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Dojo-Nonce': nonce,
+    },
     body: JSON.stringify({
       count,
       roundNumber,
@@ -66,19 +134,23 @@ async function fetchRoundBatch(
     }),
   });
 
+  if (response.status === 403 && !retriedNonce) {
+    return fetchRoundBatch(count, roundNumber, profile, excludeIds, true);
+  }
+
   if (response.status === 429) {
-    let retryAfterSec = 30;
+    let payloadRetrySec: unknown;
     let message = 'Too many requests right now.';
     try {
       const payload = (await response.json()) as { error?: string; retryAfterSec?: number };
-      if (typeof payload.retryAfterSec === 'number' && payload.retryAfterSec > 0) {
-        retryAfterSec = Math.ceil(payload.retryAfterSec);
+      payloadRetrySec = payload.retryAfterSec;
+      if (typeof payload.error === 'string' && payload.error.trim()) {
+        message = payload.error;
       }
-      if (payload.error) message = payload.error;
     } catch {
       // Keep default copy
     }
-    throw new RateLimitError(message, retryAfterSec);
+    throw new RateLimitError(message, parseRetryAfterSeconds(response, payloadRetrySec));
   }
 
   if (!response.ok) {
@@ -89,7 +161,7 @@ async function fetchRoundBatch(
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<GameScreen>('playing');
+  const [screen, setScreen] = useState<GameScreen>('home');
   const [phase, setPhase] = useState<RoundPhase>('choose');
   const [roundNumber, setRoundNumber] = useState(1);
   const [messages, setMessages] = useState<DojoMessage[]>(() => getInitialFixtureRound());
@@ -521,6 +593,10 @@ export default function App() {
         target?.tagName === 'BUTTON' || target?.tagName === 'A' || target?.tagName === 'INPUT';
       const key = e.key.toLowerCase();
 
+      if (screen === 'home') {
+        return;
+      }
+
       if (screen === 'gameover') {
         if (e.key === 'Enter' && !isControlFocused) {
           e.preventDefault();
@@ -574,15 +650,23 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
       <WorkspaceHeader
+        isHome={screen === 'home'}
         score={roundScore}
         streak={currentStreak}
         roundNumber={roundNumber}
         muted={muted}
         onToggleMute={handleToggleMute}
-        onResetWorkspace={() => startLocalPracticeRound(1, createEmptyWeaknessProfile())}
+        onGoHome={() => setScreen('home')}
       />
 
-      {screen === 'gameover' && report ? (
+      {screen === 'home' ? (
+        <HomeScreen
+          isLoadingAi={isLoadingAi}
+          cooldownSec={cooldownSec}
+          onStartSampleRound={() => startLocalPracticeRound(1, createEmptyWeaknessProfile())}
+          onStartAiRound={() => void startNewAiRound(1, weaknessProfile)}
+        />
+      ) : screen === 'gameover' && report ? (
         <RoundReport
           report={report}
           records={records}

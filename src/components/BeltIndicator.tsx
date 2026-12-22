@@ -23,7 +23,7 @@ export function BeltTrack({
   nextBelt: BeltRank | null;
   progress: number;
 }) {
-  const fillColor = currentBelt.id === 'white' ? '#526071' : currentBelt.color;
+  const fillColor = currentBelt.id === 'white' ? 'var(--color-ink-muted)' : currentBelt.color;
   const pct = Math.round(progress * 100);
 
   return (
@@ -63,8 +63,8 @@ export function BeltTrack({
               <div
                 className="h-1.5 rounded-[var(--radius-swatch)]"
                 style={{
-                  backgroundColor: unlocked ? rank.color : '#DFE5EC',
-                  border: unlocked ? `1px solid ${rank.borderColor}` : '1px solid #CCD3DC',
+                  backgroundColor: unlocked ? rank.color : 'var(--color-surface-muted)',
+                  border: unlocked ? `1px solid ${rank.borderColor}` : '1px solid var(--color-line)',
                 }}
               />
               <span className="block text-[0.75rem] text-ink-muted truncate">

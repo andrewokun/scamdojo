@@ -49,10 +49,10 @@ export function VerdictPanel({
           <button
             type="button"
             onClick={onChooseScam}
-            className="w-full min-h-[48px] px-4 py-3 bg-accent text-surface font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-accent-dark transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
+            className="w-full min-h-[48px] px-4 py-3 bg-accent text-accent-ink font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-accent-dark transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
           >
             <span>Scam</span>
-            <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-surface/15 text-surface hidden sm:inline">
+            <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-white/15 text-accent-ink hidden sm:inline">
               S
             </kbd>
           </button>
@@ -111,7 +111,7 @@ export function VerdictPanel({
           <button
             type="button"
             onClick={onSubmitScamHighlights}
-            className="w-full min-h-[48px] px-4 py-3 bg-ink text-surface font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors whitespace-nowrap"
+            className="w-full min-h-[48px] px-4 py-3 bg-ink text-canvas font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors whitespace-nowrap"
           >
             Submit findings
           </button>
@@ -157,7 +157,7 @@ export function VerdictPanel({
         <h2
           className={[
             'font-display text-[1.44rem] font-semibold leading-tight',
-            verdictCorrect ? 'text-safe' : 'text-accent',
+            verdictCorrect ? 'text-safe' : 'text-accent-text',
           ].join(' ')}
         >
           {verdictCorrect ? 'Correct verdict' : 'Incorrect verdict'}
@@ -168,7 +168,7 @@ export function VerdictPanel({
       <dl className="py-3 border-y border-line space-y-1.5 text-[0.875rem] tabular-nums">
         <div className="flex items-center justify-between font-semibold">
           <dt className="text-ink">Points earned</dt>
-          <dd className={pointsDelta >= 0 ? 'text-safe' : 'text-accent'}>
+          <dd className={pointsDelta >= 0 ? 'text-safe' : 'text-accent-text'}>
             {pointsDelta >= 0 ? `+${pointsDelta}` : pointsDelta} pts
           </dd>
         </div>
@@ -195,7 +195,7 @@ export function VerdictPanel({
                     <span
                       className={[
                         'inline-flex items-center gap-1 font-medium',
-                        found ? 'text-safe' : 'text-accent',
+                        found ? 'text-safe' : 'text-accent-text',
                       ].join(' ')}
                     >
                       {found ? (
@@ -244,10 +244,10 @@ export function VerdictPanel({
       <button
         type="button"
         onClick={onNextMessage}
-        className="w-full min-h-[48px] px-4 py-3 bg-ink text-surface font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
+        className="w-full min-h-[48px] px-4 py-3 bg-ink text-canvas font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
       >
         <span>{isLastMessage ? 'View round report' : 'Next message'}</span>
-        <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-surface/15 text-surface hidden sm:inline">
+        <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-canvas/15 text-canvas hidden sm:inline">
           Enter
         </kbd>
       </button>

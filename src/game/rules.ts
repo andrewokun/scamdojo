@@ -50,9 +50,9 @@ export const BELT_RANKS: BeltRank[] = [
   {
     id: 'white',
     name: 'White belt',
-    color: '#F3F5F7',
-    textColor: '#11161D',
-    borderColor: '#8D99A8',
+    color: '#DDE5EE',
+    textColor: '#121820',
+    borderColor: '#90A0B5',
     minScore: 0,
     maxScore: 199,
     tagline: 'Learning what to check first.',
@@ -60,9 +60,9 @@ export const BELT_RANKS: BeltRank[] = [
   {
     id: 'yellow',
     name: 'Yellow belt',
-    color: '#C9971A',
-    textColor: '#11161D',
-    borderColor: '#966F0F',
+    color: '#D8A82A',
+    textColor: '#121820',
+    borderColor: '#9E7816',
     minScore: 200,
     maxScore: 399,
     tagline: 'Spotting the loud warning signs.',
@@ -70,9 +70,9 @@ export const BELT_RANKS: BeltRank[] = [
   {
     id: 'green',
     name: 'Green belt',
-    color: '#246A47',
+    color: '#34945F',
     textColor: '#FFFFFF',
-    borderColor: '#17462E',
+    borderColor: '#216941',
     minScore: 400,
     maxScore: 599,
     tagline: 'Slowing down before clicking.',
@@ -80,9 +80,9 @@ export const BELT_RANKS: BeltRank[] = [
   {
     id: 'blue',
     name: 'Blue belt',
-    color: '#1D4E89',
+    color: '#3B78BD',
     textColor: '#FFFFFF',
-    borderColor: '#12335C',
+    borderColor: '#265387',
     minScore: 600,
     maxScore: 779,
     tagline: 'Catching quiet social engineering.',
@@ -90,9 +90,9 @@ export const BELT_RANKS: BeltRank[] = [
   {
     id: 'brown',
     name: 'Brown belt',
-    color: '#6E472D',
+    color: '#9C6843',
     textColor: '#FFFFFF',
-    borderColor: '#4A2F1D',
+    borderColor: '#6E462B',
     minScore: 780,
     maxScore: 939,
     tagline: 'Reading sender details carefully.',
@@ -100,9 +100,9 @@ export const BELT_RANKS: BeltRank[] = [
   {
     id: 'black',
     name: 'Black belt',
-    color: '#171C22',
-    textColor: '#F3F5F7',
-    borderColor: '#171C22',
+    color: '#0D1117',
+    textColor: '#E8EEF5',
+    borderColor: '#7A8BA1',
     minScore: 940,
     maxScore: null,
     tagline: 'Steady judgment under pressure.',
@@ -438,8 +438,11 @@ export function getAdaptiveFocus(profile: WeaknessProfile, roundNumber: number):
 }
 
 export function computeRoundTotalScore(records: AnswerRecord[]): number {
-  const raw = records.reduce((sum, r) => sum + r.pointsDelta, 0);
-  return Math.max(0, raw);
+  const raw = records.reduce((sum, r) => {
+    const delta = Number.isFinite(r.pointsDelta) ? r.pointsDelta : 0;
+    return sum + Math.max(-500, Math.min(500, delta));
+  }, 0);
+  return Math.max(0, Math.min(10_000, Math.round(raw)));
 }
 
 export function computeStreaks(records: AnswerRecord[]): { currentStreak: number; bestStreak: number } {

@@ -82,8 +82,8 @@ export function MessageInspector({
               'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
               seg.looksLikeLink ? 'font-mono text-[0.92em] [overflow-wrap:anywhere]' : '',
               isSelected
-                ? 'bg-accent text-surface font-medium'
-                : 'bg-surface-muted/70 text-ink hover:bg-surface-hover underline decoration-dotted decoration-line-strong underline-offset-4',
+                ? 'bg-accent text-accent-ink font-medium'
+                : 'bg-surface-muted/85 text-ink hover:bg-surface-hover underline decoration-dotted decoration-line-strong underline-offset-4',
             ].join(' ')}
           >
             {seg.text}
@@ -111,7 +111,7 @@ export function MessageInspector({
             <span
               className={[
                 'ml-1.5 text-[0.75rem] font-semibold whitespace-nowrap align-baseline',
-                wasFound ? 'text-safe' : 'text-accent',
+                wasFound ? 'text-safe' : 'text-accent-text',
               ].join(' ')}
             >
               {wasFound

@@ -110,7 +110,7 @@ export interface RoundReport {
   }>;
 }
 
-export type GameScreen = 'playing' | 'gameover';
+export type GameScreen = 'home' | 'playing' | 'gameover';
 
 export type RoundPhase = 'choose' | 'highlight' | 'feedback';
 

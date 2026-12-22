@@ -2,7 +2,7 @@ import type { DojoMessage, RedFlagType } from '../game/types.ts';
 
 /**
  * Built-in fallback library using fictional organizations, people, and .example domains.
- * Used transparently when the Gemini API is unavailable, unconfigured, or rate-limited.
+ * Used when server-side AI generation is unavailable, unconfigured, or rate-limited.
  */
 export const SAMPLE_MESSAGES: DojoMessage[] = [
   // SCAM 1: urgency + fake_link (email, level 1)

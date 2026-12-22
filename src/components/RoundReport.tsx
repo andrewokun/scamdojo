@@ -52,7 +52,7 @@ export function RoundReport({
             <button
               type="button"
               onClick={onStartNextRound}
-              className="min-h-[44px] px-5 py-2.5 bg-ink text-surface font-semibold text-[0.9375rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2.5 bg-ink text-canvas font-semibold text-[0.9375rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors whitespace-nowrap"
             >
               Start next round
             </button>
@@ -183,7 +183,7 @@ export function RoundReport({
                   <li key={item.type} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
                     <div className="flex items-center justify-between gap-4 text-[0.9375rem]">
                       <span className="font-semibold text-ink">{item.label}</span>
-                      <span className="font-semibold text-accent tabular-nums">
+                      <span className="font-semibold text-accent-text tabular-nums">
                         {item.missed} missed
                       </span>
                     </div>
@@ -249,7 +249,7 @@ export function RoundReport({
                 <div className="flex items-center gap-4 shrink-0 text-[0.875rem] tabular-nums">
                   <span
                     className={`inline-flex items-center gap-1 font-medium ${
-                      record.verdictCorrect ? 'text-safe' : 'text-accent'
+                      record.verdictCorrect ? 'text-safe' : 'text-accent-text'
                     }`}
                   >
                     {record.verdictCorrect ? (

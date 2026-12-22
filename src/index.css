@@ -1,37 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Restrained cool slate + crisp ink + one signal accent */
-  --color-canvas: #F3F5F7;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #E9EDF1;
-  --color-surface-hover: #DFE5EC;
-  --color-line: #CCD3DC;
-  --color-line-strong: #8D99A8;
+  /* Dark cool slate surfaces (deliberate anti-void palette) */
+  --color-canvas: #121820;
+  --color-surface: #18202B;
+  --color-surface-muted: #212B38;
+  --color-surface-hover: #293545;
+  --color-line: #2D3948;
+  --color-line-strong: #4B5B70;
 
-  --color-ink: #11161D;
-  --color-ink-secondary: #34404E;
-  --color-ink-muted: #526071;
+  --color-ink: #E8EEF5;
+  --color-ink-secondary: #B7C3D1;
+  --color-ink-muted: #8FA0B5;
 
-  /* Single functional alert/scam accent (6.1:1 with white text) */
-  --color-accent: #B42318;
-  --color-accent-dark: #8E1B12;
-  --color-accent-tint: #FBF0EF;
+  /* Single functional alert/scam accent tuned for dark-mode contrast */
+  --color-accent: #C83A2E;
+  --color-accent-dark: #A82E24;
+  --color-accent-text: #F27569;
+  --color-accent-ink: #FFFFFF;
+  --color-accent-tint: #2E1A1B;
 
-  /* Semantic outcome ink only (verified/legit & inline notices) */
-  --color-safe: #145A32;
-  --color-safe-tint: #EEF6F1;
-  --color-notice: #8A4300;
-  --color-notice-tint: #FDF4E7;
-  --color-notice-line: #E2C59E;
-
-  /* Belt rank data swatches */
-  --color-belt-white: #F3F5F7;
-  --color-belt-yellow: #C9971A;
-  --color-belt-green: #246A47;
-  --color-belt-blue: #1D4E89;
-  --color-belt-brown: #6E472D;
-  --color-belt-black: #171C22;
+  /* Semantic outcome colors tuned for >= 6:1 contrast on #18202B */
+  --color-safe: #4CC37A;
+  --color-safe-tint: #152920;
+  --color-notice: #E8A94B;
+  --color-notice-tint: #2A2112;
+  --color-notice-line: #5E4721;
 
   /* Typography */
   --font-display: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -46,6 +40,7 @@
   --text-subhead: 1.44rem;     /* 23.04px */
   --text-heading: 1.728rem;    /* 27.65px */
   --text-title: 2.074rem;      /* 33.18px */
+  --text-hero: 2.488rem;       /* 39.81px */
 
   /* Varied radii by hierarchy (no uniform rounded-2xl) */
   --radius-swatch: 2px;
@@ -55,6 +50,7 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-body);
@@ -102,7 +98,7 @@
   max-width: 68ch;
 }
 
-/* Single restrained feedback reveal */
+/* Single restrained reveal animation */
 @keyframes verdict-reveal {
   from {
     opacity: 0;
