@@ -1,0 +1,107 @@
+import { Volume2, VolumeX } from 'lucide-react';
+import { getBeltForScore } from '../game/rules';
+import { BeltSwatch } from './BeltIndicator';
+
+interface WorkspaceHeaderProps {
+  score: number;
+  streak: number;
+  roundNumber: number;
+  muted: boolean;
+  onToggleMute: () => void;
+  onResetWorkspace: () => void;
+}
+
+export function WorkspaceHeader({
+  score,
+  streak,
+  roundNumber,
+  muted,
+  onToggleMute,
+  onResetWorkspace,
+}: WorkspaceHeaderProps) {
+  const { belt, nextBelt, progress } = getBeltForScore(score);
+  const barColor = belt.id === 'white' ? '#526071' : belt.color;
+
+  return (
+    <header className="w-full border-b border-line bg-surface">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-6">
+        {/* Zone 1: Single text wordmark */}
+        <button
+          type="button"
+          onClick={onResetWorkspace}
+          className="font-display text-[1.125rem] font-bold tracking-tight text-ink hover:text-ink-secondary transition-colors whitespace-nowrap shrink-0"
+        >
+          Scam Dojo
+        </button>
+
+        {/* Zone 2: Compact live round metrics (unboxed text, tabular numbers) */}
+        <div
+          aria-label="Current round progress"
+          className="flex items-center gap-4 sm:gap-6 text-[0.875rem] min-w-0"
+        >
+          <span className="hidden md:inline text-ink-muted whitespace-nowrap tabular-nums">
+            Round <strong className="font-semibold text-ink">{roundNumber}</strong>
+          </span>
+
+          <span className="text-ink-muted whitespace-nowrap tabular-nums">
+            Score{' '}
+            <strong data-testid="hud-score" className="font-semibold text-ink">
+              {score}
+            </strong>
+          </span>
+
+          <span className="text-ink-muted whitespace-nowrap tabular-nums hidden sm:inline">
+            Streak{' '}
+            <strong data-testid="hud-streak" className="font-semibold text-ink">
+              {streak}
+            </strong>
+          </span>
+
+          <div className="hidden sm:flex items-center gap-2 whitespace-nowrap shrink-0">
+            <BeltSwatch belt={belt} />
+            <span className="font-medium text-ink">{belt.name}</span>
+            <div
+              className="w-16 h-1.5 bg-surface-muted rounded-[var(--radius-swatch)] overflow-hidden"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+              aria-label={
+                nextBelt
+                  ? `${Math.round(progress * 100)}% toward ${nextBelt.name}`
+                  : 'Top belt rank reached'
+              }
+            >
+              <div
+                className="h-full transition-[transform] duration-200 origin-left"
+                style={{
+                  backgroundColor: barColor,
+                  transform: `scaleX(${progress})`,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Zone 3: Single utility action */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              onToggleMute();
+              e.currentTarget.blur();
+            }}
+            aria-label={muted ? 'Unmute audio feedback' : 'Mute audio feedback'}
+            className="w-9 h-9 flex items-center justify-center rounded-[var(--radius-control)] border border-line text-ink-secondary hover:bg-surface-muted transition-colors shrink-0"
+          >
+            {muted ? (
+              <VolumeX className="w-4 h-4" strokeWidth={1.75} />
+            ) : (
+              <Volume2 className="w-4 h-4" strokeWidth={1.75} />
+            )}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

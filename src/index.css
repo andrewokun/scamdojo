@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  /* Restrained cool slate + crisp ink + one signal accent */
+  --color-canvas: #F3F5F7;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #E9EDF1;
+  --color-surface-hover: #DFE5EC;
+  --color-line: #CCD3DC;
+  --color-line-strong: #8D99A8;
+
+  --color-ink: #11161D;
+  --color-ink-secondary: #34404E;
+  --color-ink-muted: #526071;
+
+  /* Single functional alert/scam accent (6.1:1 with white text) */
+  --color-accent: #B42318;
+  --color-accent-dark: #8E1B12;
+  --color-accent-tint: #FBF0EF;
+
+  /* Semantic outcome ink only (verified/legit & inline notices) */
+  --color-safe: #145A32;
+  --color-safe-tint: #EEF6F1;
+  --color-notice: #8A4300;
+  --color-notice-tint: #FDF4E7;
+  --color-notice-line: #E2C59E;
+
+  /* Belt rank data swatches */
+  --color-belt-white: #F3F5F7;
+  --color-belt-yellow: #C9971A;
+  --color-belt-green: #246A47;
+  --color-belt-blue: #1D4E89;
+  --color-belt-brown: #6E472D;
+  --color-belt-black: #171C22;
+
+  /* Typography */
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 1.2 Minor Third modular scale */
+  --text-caption: 0.8125rem;   /* 13px */
+  --text-body: 1rem;           /* 16px */
+  --text-message: 1.125rem;    /* 18px readable message inspection size */
+  --text-lead: 1.2rem;         /* 19.2px */
+  --text-subhead: 1.44rem;     /* 23.04px */
+  --text-heading: 1.728rem;    /* 27.65px */
+  --text-title: 2.074rem;      /* 33.18px */
+
+  /* Varied radii by hierarchy (no uniform rounded-2xl) */
+  --radius-swatch: 2px;
+  --radius-control: 4px;
+  --radius-panel: 6px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.measure-reading {
+  max-width: 68ch;
+}
+
+/* Single restrained feedback reveal */
+@keyframes verdict-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-verdict {
+  animation: verdict-reveal 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-verdict {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

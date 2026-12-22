@@ -1,0 +1,6 @@
+{
+  "name": "Scam Dojo",
+  "description": "An interactive training game that teaches you to spot AI-written scams across texts, emails, and direct messages with adaptive difficulty and belt ranks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
