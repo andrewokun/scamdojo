@@ -161,7 +161,7 @@ async function fetchRoundBatch(
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<GameScreen>('home');
+  const [screen, setScreen] = useState<GameScreen>('playing');
   const [phase, setPhase] = useState<RoundPhase>('choose');
   const [roundNumber, setRoundNumber] = useState(1);
   const [messages, setMessages] = useState<DojoMessage[]>(() => getInitialFixtureRound());
@@ -676,13 +676,13 @@ export default function App() {
           onStartFixtureRound={() => startLocalPracticeRound(roundNumber + 1, weaknessProfile)}
         />
       ) : (
-        <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-4">
-          {/* Compact workspace toolbar: channel switcher + progress + fresh AI round trigger */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-12 space-y-8">
+          {/* Open editorial toolbar: underline channel tabs + progress + fresh round button */}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line pb-4">
             <div
               role="tablist"
               aria-label="Filter or jump by message channel"
-              className="inline-flex items-center p-1 bg-surface-muted border border-line rounded-[var(--radius-control)] gap-0.5"
+              className="flex items-center gap-6"
             >
               {channelTabs.map((tab) => {
                 const active = channelFilter === tab.id;
@@ -696,10 +696,10 @@ export default function App() {
                     disabled={disabled}
                     onClick={() => handleSelectChannel(tab.id)}
                     className={[
-                      'px-3 py-1.5 text-[0.875rem] font-medium rounded-[3px] transition-colors whitespace-nowrap shrink-0 tabular-nums',
+                      'pb-2 text-[0.9375rem] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums border-b-2',
                       active
-                        ? 'bg-surface text-ink border border-line'
-                        : 'text-ink-secondary hover:text-ink border border-transparent disabled:opacity-45 disabled:cursor-not-allowed',
+                        ? 'text-ink border-ink'
+                        : 'text-ink-muted border-transparent hover:text-ink-secondary disabled:opacity-40 disabled:cursor-not-allowed',
                     ].join(' ')}
                   >
                     {tab.label}{' '}
@@ -709,14 +709,14 @@ export default function App() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               {/* Mobile-only compact belt + streak readout */}
               <span className="sm:hidden text-[0.8125rem] text-ink-muted tabular-nums whitespace-nowrap">
                 {currentBelt.name} / Streak <strong className="font-semibold text-ink">{currentStreak}</strong>
               </span>
 
               {/* 8-slot message progress bar */}
-              <div className="flex items-center gap-2.5 text-[0.875rem] tabular-nums">
+              <div className="flex items-center gap-3 text-[0.875rem] tabular-nums">
                 <span className="text-ink-muted whitespace-nowrap">
                   Message{' '}
                   <strong className="font-semibold text-ink">
@@ -738,7 +738,7 @@ export default function App() {
                         : 'var(--color-accent)'
                       : isCurrent
                         ? 'var(--color-ink)'
-                        : 'var(--color-line)';
+                        : 'var(--color-line-strong)';
                     return (
                       <span
                         key={slotIdx}
@@ -755,7 +755,7 @@ export default function App() {
                 type="button"
                 disabled={isLoadingAi || cooldownSec > 0}
                 onClick={() => void startNewAiRound(roundNumber + (records.length > 0 ? 1 : 0), weaknessProfile)}
-                className="min-h-[36px] px-3.5 py-1.5 text-[0.875rem] font-medium bg-surface border border-line rounded-[var(--radius-control)] text-ink hover:bg-surface-muted transition-colors whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed tabular-nums"
+                className="min-h-[38px] px-4 py-1.5 text-[0.875rem] font-medium bg-surface hover:bg-surface-hover rounded-[var(--radius-control)] text-ink btn-tactile transition-colors whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed tabular-nums"
               >
                 {isLoadingAi
                   ? 'Loading round...'
@@ -766,25 +766,25 @@ export default function App() {
             </div>
           </div>
 
-          {/* Understated inline resilience notice (rate limit, loading, or fallback fixture) */}
+          {/* Understated non-modal resilience notice (zero heavy borders) */}
           {notice && (
-            <div
+            <p
               role={notice.kind === 'warning' ? 'alert' : 'status'}
               aria-live="polite"
               className={[
-                'px-4 py-2.5 rounded-[var(--radius-control)] border text-[0.875rem] leading-snug',
+                'text-[0.875rem] leading-relaxed',
                 notice.kind === 'warning'
-                  ? 'bg-notice-tint border-notice-line text-notice'
-                  : 'bg-surface border-line text-ink-secondary',
+                  ? 'px-4 py-2.5 rounded-[var(--radius-control)] bg-notice-tint text-notice'
+                  : 'text-ink-muted',
               ].join(' ')}
             >
               {notice.text}
-            </div>
+            </p>
           )}
 
-          {/* Primary above-the-fold inspection workspace */}
+          {/* Asymmetric workspace: elevated message figure (8 cols) + unboxed verdict rail (4 cols) */}
           {currentMessage && tokenized && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               <div className="lg:col-span-8 min-w-0">
                 <h1 className="sr-only">
                   Scam Dojo inspection workspace, message {currentIndex + 1} of {ROUND_MESSAGE_COUNT}
@@ -801,7 +801,7 @@ export default function App() {
                 />
               </div>
 
-              <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-6">
+              <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-8">
                 <VerdictPanel
                   phase={phase}
                   selectedCount={selectedSegmentIds.size}

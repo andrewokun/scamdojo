@@ -34,22 +34,22 @@ export function VerdictPanel({
     return (
       <section
         aria-label="Verdict controls"
-        className="w-full bg-surface border border-line rounded-[var(--radius-panel)] p-5 sm:p-6 space-y-5"
+        className="w-full lg:pt-2 space-y-7"
       >
-        <div className="space-y-1.5">
-          <h2 className="font-display text-[1.44rem] font-semibold text-ink leading-snug">
+        <div className="space-y-2.5">
+          <h2 className="font-display text-[1.44rem] font-semibold text-ink leading-snug tracking-tight">
             Classify this message
           </h2>
-          <p className="text-[0.9375rem] text-ink-secondary leading-relaxed">
-            Inspect the sender domain, request, tone, and any links before choosing Scam or Legit.
+          <p className="text-[0.9375rem] text-ink-secondary leading-[1.6]">
+            Check the sender domain, request, tone, and any links before choosing Scam or Legit.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-1 gap-3.5">
           <button
             type="button"
             onClick={onChooseScam}
-            className="w-full min-h-[48px] px-4 py-3 bg-accent text-accent-ink font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-accent-dark transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
+            className="w-full min-h-[50px] px-5 py-3 font-semibold text-[1rem] rounded-[var(--radius-control)] btn-tactile-accent transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
           >
             <span>Scam</span>
             <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-white/15 text-accent-ink hidden sm:inline">
@@ -60,7 +60,7 @@ export function VerdictPanel({
           <button
             type="button"
             onClick={onChooseLegit}
-            className="w-full min-h-[48px] px-4 py-3 bg-surface text-ink border border-line-strong font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-surface-muted transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
+            className="w-full min-h-[50px] px-5 py-3 bg-surface hover:bg-surface-hover text-ink font-semibold text-[1rem] rounded-[var(--radius-control)] btn-tactile transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
           >
             <span>Legit</span>
             <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-surface-muted text-ink-secondary hidden sm:inline">
@@ -69,18 +69,18 @@ export function VerdictPanel({
           </button>
         </div>
 
-        <dl className="pt-4 border-t border-line space-y-1.5 text-[0.8125rem] tabular-nums">
+        <dl className="pt-6 border-t border-line space-y-2 text-[0.8125rem] tabular-nums">
           <div className="flex items-center justify-between">
             <dt className="text-ink-muted">Correct verdict</dt>
-            <dd className="font-medium text-ink">+{VERDICT_POINTS} pts</dd>
+            <dd className="font-medium text-ink-secondary">+{VERDICT_POINTS} pts</dd>
           </div>
           <div className="flex items-center justify-between">
             <dt className="text-ink-muted">Red flag identified</dt>
-            <dd className="font-medium text-ink">+{FLAG_FOUND_POINTS} pts</dd>
+            <dd className="font-medium text-ink-secondary">+{FLAG_FOUND_POINTS} pts</dd>
           </div>
           <div className="flex items-center justify-between">
             <dt className="text-ink-muted">False-positive click</dt>
-            <dd className="font-medium text-ink">-{WRONG_CLICK_PENALTY} pts</dd>
+            <dd className="font-medium text-ink-secondary">-{WRONG_CLICK_PENALTY} pts</dd>
           </div>
         </dl>
       </section>
@@ -91,27 +91,27 @@ export function VerdictPanel({
     return (
       <section
         aria-label="Flag suspicious spans"
-        className="w-full bg-surface border border-accent rounded-[var(--radius-panel)] p-5 sm:p-6 space-y-5"
+        className="w-full lg:pt-2 space-y-7"
       >
-        <div className="space-y-1.5">
-          <h2 className="font-display text-[1.44rem] font-semibold text-ink leading-snug">
+        <div className="space-y-2.5">
+          <h2 className="font-display text-[1.44rem] font-semibold text-ink leading-snug tracking-tight">
             Mark suspicious spans
           </h2>
-          <p className="text-[0.9375rem] text-ink-secondary leading-relaxed">
-            Click every sender address, phrase, or link you distrust, then submit your findings.
+          <p className="text-[0.9375rem] text-ink-secondary leading-[1.6]">
+            Select every sender address, phrase, or link you distrust, then submit your findings.
           </p>
         </div>
 
-        <div className="py-2.5 border-y border-line flex items-center justify-between text-[0.9375rem] tabular-nums">
+        <div className="py-3.5 border-y border-line flex items-center justify-between text-[0.9375rem] tabular-nums">
           <span className="text-ink-secondary">Selected spans</span>
           <strong className="font-semibold text-ink">{selectedCount}</strong>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <button
             type="button"
             onClick={onSubmitScamHighlights}
-            className="w-full min-h-[48px] px-4 py-3 bg-ink text-canvas font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors whitespace-nowrap"
+            className="w-full min-h-[50px] px-5 py-3 font-semibold text-[1rem] rounded-[var(--radius-control)] btn-tactile-primary transition-colors whitespace-nowrap"
           >
             Submit findings
           </button>
@@ -119,7 +119,7 @@ export function VerdictPanel({
           <button
             type="button"
             onClick={onCancelHighlight}
-            className="w-full min-h-[44px] px-4 py-2 text-[0.9375rem] font-medium text-ink-secondary border border-line rounded-[var(--radius-control)] hover:bg-surface-muted transition-colors whitespace-nowrap"
+            className="w-full min-h-[44px] px-4 py-2 text-[0.9375rem] font-medium text-ink-secondary hover:text-ink rounded-[var(--radius-control)] hover:bg-surface transition-colors whitespace-nowrap"
           >
             Change verdict to Legit
           </button>
@@ -148,15 +148,15 @@ export function VerdictPanel({
     <section
       aria-label="Answer feedback"
       aria-live="polite"
-      className="animate-verdict w-full bg-surface border border-line rounded-[var(--radius-panel)] p-5 sm:p-6 space-y-5"
+      className="animate-verdict w-full lg:pt-2 space-y-7"
     >
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <p className="text-[0.8125rem] font-medium text-ink-muted">
-          Classification: <span className="text-ink">{message.isScam ? 'Scam' : 'Legitimate'}</span>
+          Classification: <span className="text-ink-secondary">{message.isScam ? 'Scam' : 'Legitimate'}</span>
         </p>
         <h2
           className={[
-            'font-display text-[1.44rem] font-semibold leading-tight',
+            'font-display text-[1.44rem] font-semibold leading-tight tracking-tight',
             verdictCorrect ? 'text-safe' : 'text-accent-text',
           ].join(' ')}
         >
@@ -164,8 +164,8 @@ export function VerdictPanel({
         </h2>
       </div>
 
-      {/* Points ledger */}
-      <dl className="py-3 border-y border-line space-y-1.5 text-[0.875rem] tabular-nums">
+      {/* Hairline points ledger */}
+      <dl className="py-4 border-y border-line space-y-1.5 text-[0.875rem] tabular-nums">
         <div className="flex items-center justify-between font-semibold">
           <dt className="text-ink">Points earned</dt>
           <dd className={pointsDelta >= 0 ? 'text-safe' : 'text-accent-text'}>
@@ -181,7 +181,7 @@ export function VerdictPanel({
 
       {/* Flag explanations or trust signals */}
       {message.isScam ? (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <h3 className="text-[0.9375rem] font-semibold text-ink">
             Red flags ({foundFlagIndices.length} of {message.redFlags.length} found)
           </h3>
@@ -189,7 +189,7 @@ export function VerdictPanel({
             {message.redFlags.map((flag, idx) => {
               const found = foundSet.has(idx);
               return (
-                <li key={`${flag.type}-${idx}`} className="py-3 first:pt-0 last:pb-0 space-y-1">
+                <li key={`${flag.type}-${idx}`} className="py-4 first:pt-0 last:pb-0 space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
                     <span className="font-semibold text-ink">{RED_FLAG_LABELS[flag.type]}</span>
                     <span
@@ -211,7 +211,7 @@ export function VerdictPanel({
                       )}
                     </span>
                   </div>
-                  <p className="text-[0.9rem] text-ink-secondary leading-[1.55]">
+                  <p className="text-[0.9rem] text-ink-secondary leading-[1.6]">
                     {flag.explanation}
                   </p>
                 </li>
@@ -219,21 +219,21 @@ export function VerdictPanel({
             })}
           </ul>
           {missedFlagIndices.length > 0 && (
-            <p className="text-[0.8125rem] text-ink-muted pt-1">
-              Missed categories will appear more often and more subtly later in your practice.
+            <p className="text-[0.8125rem] text-ink-muted pt-1 leading-relaxed">
+              Missed categories appear more often and more subtly later in practice.
             </p>
           )}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <h3 className="text-[0.9375rem] font-semibold text-ink">Why this message is trustworthy</h3>
-          <ul className="space-y-2.5">
+          <ul className="space-y-3">
             {message.trustSignals.map((signal, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-2.5 text-[0.9rem] text-ink-secondary leading-[1.55]"
+                className="flex items-start gap-2.5 text-[0.9rem] text-ink-secondary leading-[1.6]"
               >
-                <Check className="w-4 h-4 text-safe shrink-0 mt-0.5" strokeWidth={2.2} />
+                <Check className="w-4 h-4 text-safe shrink-0 mt-1" strokeWidth={2.2} />
                 <span>{signal}</span>
               </li>
             ))}
@@ -244,7 +244,7 @@ export function VerdictPanel({
       <button
         type="button"
         onClick={onNextMessage}
-        className="w-full min-h-[48px] px-4 py-3 bg-ink text-canvas font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-ink-secondary transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
+        className="w-full min-h-[50px] px-5 py-3 font-semibold text-[1rem] rounded-[var(--radius-control)] btn-tactile-primary transition-colors flex items-center justify-between gap-2 whitespace-nowrap"
       >
         <span>{isLastMessage ? 'View round report' : 'Next message'}</span>
         <kbd className="font-mono text-[0.75rem] font-medium px-1.5 py-0.5 rounded-[2px] bg-canvas/15 text-canvas hidden sm:inline">

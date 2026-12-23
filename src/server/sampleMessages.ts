@@ -502,5 +502,23 @@ export function pickSampleMessages(
     .sort((a, b) => Math.abs(a.difficultyLevel - subtletyLevel) - Math.abs(b.difficultyLevel - subtletyLevel))
     .slice(0, targetLegitCount);
 
-  return shuffle([...chosenScams, ...chosenLegit]).slice(0, count);
+  const picked: DojoMessage[] = [...chosenScams, ...chosenLegit];
+  if (picked.length < count) {
+    const pickedIds = new Set(picked.map((m) => m.id));
+    const extras = shuffle(pool.filter((m) => !pickedIds.has(m.id)));
+    for (const msg of extras) {
+      if (picked.length >= count) break;
+      picked.push(msg);
+      pickedIds.add(msg.id);
+    }
+    if (picked.length < count) {
+      const fallbackExtras = shuffle(SAMPLE_MESSAGES.filter((m) => !pickedIds.has(m.id)));
+      for (const msg of fallbackExtras) {
+        if (picked.length >= count) break;
+        picked.push(msg);
+      }
+    }
+  }
+
+  return shuffle(picked).slice(0, count);
 }

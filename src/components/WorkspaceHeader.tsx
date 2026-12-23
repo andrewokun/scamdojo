@@ -25,23 +25,23 @@ export function WorkspaceHeader({
   const barColor = belt.id === 'white' ? 'var(--color-ink-muted)' : belt.color;
 
   return (
-    <header className="w-full border-b border-line bg-surface">
-      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-6">
-        {/* Zone 1: Single text wordmark (returns to home) */}
+    <header className="w-full border-b border-line bg-canvas">
+      <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-6">
+        {/* Level 1 wordmark sitting directly on canvas for calm top-bar grounding */}
         <button
           type="button"
           onClick={onGoHome}
-          aria-label="Scam Dojo home"
+          aria-label="Scam Dojo overview"
           className="font-display text-[1.125rem] font-bold tracking-tight text-ink hover:text-ink-secondary transition-colors whitespace-nowrap shrink-0"
         >
           Scam Dojo
         </button>
 
-        {/* Zone 2: Compact live round metrics (hidden on home screen) */}
+        {/* Level 2 compact round metrics (unboxed text, tabular numbers, generous gap) */}
         {!isHome && (
           <div
             aria-label="Current round progress"
-            className="flex items-center gap-4 sm:gap-6 text-[0.875rem] min-w-0"
+            className="flex items-center gap-5 sm:gap-7 text-[0.875rem] min-w-0"
           >
             <span className="hidden md:inline text-ink-muted whitespace-nowrap tabular-nums">
               Round <strong className="font-semibold text-ink">{roundNumber}</strong>
@@ -61,7 +61,7 @@ export function WorkspaceHeader({
               </strong>
             </span>
 
-            <div className="hidden sm:flex items-center gap-2 whitespace-nowrap shrink-0">
+            <div className="hidden sm:flex items-center gap-2.5 whitespace-nowrap shrink-0">
               <BeltSwatch belt={belt} />
               <span className="font-medium text-ink">{belt.name}</span>
               <div
@@ -88,8 +88,8 @@ export function WorkspaceHeader({
           </div>
         )}
 
-        {/* Zone 3: Single utility action */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Single utility control */}
+        <div className="flex items-center shrink-0">
           <button
             type="button"
             onClick={(e) => {
@@ -97,7 +97,7 @@ export function WorkspaceHeader({
               e.currentTarget.blur();
             }}
             aria-label={muted ? 'Unmute audio feedback' : 'Mute audio feedback'}
-            className="w-9 h-9 flex items-center justify-center rounded-[var(--radius-control)] border border-line text-ink-secondary hover:bg-surface-muted transition-colors shrink-0"
+            className="w-9 h-9 flex items-center justify-center rounded-[var(--radius-control)] bg-surface hover:bg-surface-hover text-ink-secondary btn-tactile transition-colors shrink-0"
           >
             {muted ? (
               <VolumeX className="w-4 h-4" strokeWidth={1.75} />

@@ -32,9 +32,9 @@ export function HomeScreen({
   onStartAiRound,
 }: HomeScreenProps) {
   return (
-    <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 space-y-14 sm:space-y-16">
+    <main className="flex-1 w-full max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-10 py-12 sm:py-16 lg:py-20 space-y-16 sm:space-y-20">
       {/* Asymmetric primary entry split: left copy + action, right annotated email specimen */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <div className="lg:col-span-6 xl:col-span-7 space-y-7 pt-1">
           <div className="space-y-4">
             <h1 className="font-display text-[2.074rem] sm:text-[2.488rem] font-bold tracking-tight text-ink leading-[1.12] max-w-[18ch]">
@@ -47,11 +47,11 @@ export function HomeScreen({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3.5">
             <button
               type="button"
               onClick={onStartSampleRound}
-              className="min-h-[48px] px-6 py-3 bg-accent text-accent-ink font-semibold text-[1rem] rounded-[var(--radius-control)] hover:bg-accent-dark transition-colors whitespace-nowrap"
+              className="min-h-[50px] px-6 py-3 font-semibold text-[1rem] rounded-[var(--radius-control)] btn-tactile-accent transition-colors whitespace-nowrap"
             >
               Start training
             </button>
@@ -60,7 +60,7 @@ export function HomeScreen({
               type="button"
               disabled={isLoadingAi || cooldownSec > 0}
               onClick={onStartAiRound}
-              className="min-h-[48px] px-5 py-3 bg-surface text-ink border border-line-strong font-medium text-[0.9375rem] rounded-[var(--radius-control)] hover:bg-surface-muted transition-colors whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed tabular-nums"
+              className="min-h-[50px] px-5 py-3 bg-surface hover:bg-surface-hover text-ink font-medium text-[0.9375rem] rounded-[var(--radius-control)] btn-tactile transition-colors whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed tabular-nums"
             >
               {isLoadingAi
                 ? 'Loading round...'
@@ -94,20 +94,20 @@ export function HomeScreen({
         <div className="lg:col-span-6 xl:col-span-5">
           <figure
             aria-label="Annotated sample scam email"
-            className="bg-surface border border-line rounded-[var(--radius-panel)] overflow-hidden"
+            className="plane-elevated rounded-[var(--radius-panel)] p-6 sm:p-8 space-y-6"
           >
-            <div className="px-5 py-3 bg-surface-muted border-b border-line flex items-center justify-between gap-2 text-[0.8125rem]">
-              <span className="inline-flex items-center gap-2 font-medium text-ink">
+            <div className="flex items-center justify-between gap-2 text-[0.8125rem]">
+              <span className="inline-flex items-center gap-2 font-medium text-ink-secondary">
                 <Mail className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.75} />
                 Example email
               </span>
               <span className="text-ink-muted">Non-clickable preview</span>
             </div>
 
-            <div className="px-5 py-4 border-b border-line space-y-2 text-[0.875rem]">
+            <div className="pb-5 border-b border-line space-y-2.5 text-[0.875rem]">
               <div className="flex items-baseline gap-3">
                 <span className="text-ink-muted w-14 shrink-0">From</span>
-                <span className="text-ink min-w-0 break-words">
+                <span className="text-ink-secondary min-w-0 break-words">
                   Northside Utility{' '}
                   <span className="font-mono text-[0.92em] text-accent-text [overflow-wrap:anywhere]">
                     &lt;billing@northside-pay.example&gt;
@@ -122,10 +122,10 @@ export function HomeScreen({
               </div>
             </div>
 
-            <div className="px-5 py-5 text-[0.96875rem] leading-[1.85] text-ink-secondary space-y-3">
+            <div className="text-[0.96875rem] leading-[1.9] text-ink-secondary space-y-4">
               <p>
                 Your monthly bill did not clear. Confirm your card{' '}
-                <span className="inline rounded-[var(--radius-control)] px-1.5 py-0.5 bg-accent-tint border border-accent/70 text-ink font-medium box-decoration-clone">
+                <span className="inline rounded-[var(--radius-control)] px-1.5 py-0.5 bg-accent-tint ring-1 ring-inset ring-accent/70 text-ink font-medium box-decoration-clone">
                   within 24 hours
                   <span className="ml-1.5 text-[0.75rem] font-semibold text-accent-text whitespace-nowrap">
                     (Urgency)
@@ -134,7 +134,7 @@ export function HomeScreen({
                 or service pauses tomorrow morning.
               </p>
               <p>
-                <span className="inline rounded-[var(--radius-control)] px-1.5 py-0.5 bg-accent-tint border border-accent/70 text-ink font-medium box-decoration-clone">
+                <span className="inline rounded-[var(--radius-control)] px-1.5 py-0.5 bg-accent-tint ring-1 ring-inset ring-accent/70 text-ink font-medium box-decoration-clone">
                   <span className="font-mono text-[0.9em] [overflow-wrap:anywhere]">
                     https://northside-pay.example/card
                   </span>
@@ -145,8 +145,8 @@ export function HomeScreen({
               </p>
             </div>
 
-            <figcaption className="px-5 py-3 bg-surface-muted/60 border-t border-line text-[0.8125rem] text-ink-muted">
-              Every scam message teaches you to catch the exact words, sender, or domain before clicking.
+            <figcaption className="pt-5 border-t border-line text-[0.8125rem] text-ink-muted leading-relaxed">
+              Every scam message trains you to catch the exact words, sender, or domain before clicking.
             </figcaption>
           </figure>
         </div>

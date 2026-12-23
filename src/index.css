@@ -1,33 +1,69 @@
 @import "tailwindcss";
 
+/*
+ * Stage 1: Black-and-white / grayscale structural system & top-down lighting.
+ * Spacing, alignment, surface luminance, and typographic contrast carry the UI
+ * before any semantic hue is applied.
+ */
+:root {
+  /* Grayscale dark elevation ramp (light shines from above) */
+  --gray-canvas: #11151B;
+  --gray-surface: #171C24;
+  --gray-recessed: #131820;
+  --gray-raised: #1F2631;
+  --gray-hover: #27303E;
+  --gray-line: #28313F;
+  --gray-line-strong: #435064;
+
+  /* 3-level ink hierarchy (verified >= 5.4:1 contrast on #171C24) */
+  --ink-level-1: #EDF1F5; /* Primary focus: titles, messages, key verdicts */
+  --ink-level-2: #B4BFCC; /* Secondary: controls, body prose, metadata */
+  --ink-level-3: #8997A8; /* Tertiary: helper copy, keycaps, disclaimers */
+
+  /* Top-down lighting mechanics (faint specular top edge + soft ambient ground) */
+  --edge-top-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --edge-top-control: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --edge-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-plane: 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --shadow-pressed: inset 0 1px 3px rgba(0, 0, 0, 0.42);
+}
+
+/*
+ * Stage 2: Restrained semantic color layer.
+ * Strictly reserved for actions, verdicts, red-flag states, and inline notices.
+ */
 @theme {
-  /* Dark cool slate surfaces (deliberate anti-void palette) */
-  --color-canvas: #121820;
-  --color-surface: #18202B;
-  --color-surface-muted: #212B38;
-  --color-surface-hover: #293545;
-  --color-line: #2D3948;
-  --color-line-strong: #4B5B70;
+  /* Bind grayscale foundation into Tailwind theme */
+  --color-canvas: var(--gray-canvas);
+  --color-surface: var(--gray-surface);
+  --color-surface-recessed: var(--gray-recessed);
+  --color-surface-muted: var(--gray-raised);
+  --color-surface-hover: var(--gray-hover);
+  --color-line: var(--gray-line);
+  --color-line-strong: var(--gray-line-strong);
 
-  --color-ink: #E8EEF5;
-  --color-ink-secondary: #B7C3D1;
-  --color-ink-muted: #8FA0B5;
+  --color-ink: var(--ink-level-1);
+  --color-ink-secondary: var(--ink-level-2);
+  --color-ink-muted: var(--ink-level-3);
 
-  /* Single functional alert/scam accent tuned for dark-mode contrast */
-  --color-accent: #C83A2E;
-  --color-accent-dark: #A82E24;
-  --color-accent-text: #F27569;
+  /* Semantic accent 1: alert crimson (scam verdict & missed flags) */
+  --color-accent: #B83227;
+  --color-accent-dark: #9F2A20;
+  --color-accent-text: #F0786D;
   --color-accent-ink: #FFFFFF;
-  --color-accent-tint: #2E1A1B;
+  --color-accent-tint: #2A191A;
 
-  /* Semantic outcome colors tuned for >= 6:1 contrast on #18202B */
-  --color-safe: #4CC37A;
-  --color-safe-tint: #152920;
-  --color-notice: #E8A94B;
-  --color-notice-tint: #2A2112;
-  --color-notice-line: #5E4721;
+  /* Semantic accent 2: verified green (legit verdict & found flags) */
+  --color-safe: #52C17C;
+  --color-safe-tint: #14261E;
 
-  /* Typography */
+  /* Subtle non-modal notice tint (rate limit / fallback rounds) */
+  --color-notice: #E0A64B;
+  --color-notice-tint: #211C13;
+  --color-notice-line: #4C3C20;
+
+  /* Typography: disciplined 2-family editorial sans + mono strictly for technical metadata */
   --font-display: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -35,14 +71,14 @@
   /* 1.2 Minor Third modular scale */
   --text-caption: 0.8125rem;   /* 13px */
   --text-body: 1rem;           /* 16px */
-  --text-message: 1.125rem;    /* 18px readable message inspection size */
+  --text-message: 1.0625rem;   /* 17px comfortable reading size */
   --text-lead: 1.2rem;         /* 19.2px */
   --text-subhead: 1.44rem;     /* 23.04px */
   --text-heading: 1.728rem;    /* 27.65px */
   --text-title: 2.074rem;      /* 33.18px */
   --text-hero: 2.488rem;       /* 39.81px */
 
-  /* Varied radii by hierarchy (no uniform rounded-2xl) */
+  /* Varied radii by hierarchy */
   --radius-swatch: 2px;
   --radius-control: 4px;
   --radius-panel: 6px;
@@ -94,11 +130,64 @@
   font-family: var(--font-mono);
 }
 
+/* Comfortable editorial reading measure (~65 characters) */
 .measure-reading {
-  max-width: 68ch;
+  max-width: 65ch;
 }
 
-/* Single restrained reveal animation */
+/* Elevated plane lit softly from above (no heavy borders or glowing halos) */
+.plane-elevated {
+  background-color: var(--color-surface);
+  box-shadow: var(--edge-top-subtle), var(--shadow-plane);
+}
+
+/* Recessed well for secondary grouped areas such as SMS/DM message bubbles */
+.plane-recessed {
+  background-color: var(--color-surface-recessed);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* Tactile unpressed control: bright top edge + subtle bottom grounding */
+.btn-tactile {
+  box-shadow: var(--edge-top-control), var(--shadow-control);
+}
+
+.btn-tactile:active:not(:disabled) {
+  box-shadow: var(--shadow-pressed);
+  transform: translateY(0.5px);
+}
+
+.btn-tactile-accent {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--edge-top-strong), var(--shadow-control);
+}
+
+.btn-tactile-accent:hover:not(:disabled) {
+  background-color: var(--color-accent-dark);
+}
+
+.btn-tactile-accent:active:not(:disabled) {
+  box-shadow: var(--shadow-pressed);
+  transform: translateY(0.5px);
+}
+
+.btn-tactile-primary {
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), var(--shadow-control);
+}
+
+.btn-tactile-primary:hover:not(:disabled) {
+  background-color: #DCE3EC;
+}
+
+.btn-tactile-primary:active:not(:disabled) {
+  box-shadow: var(--shadow-pressed);
+  transform: translateY(0.5px);
+}
+
+/* Single restrained feedback reveal */
 @keyframes verdict-reveal {
   from {
     opacity: 0;

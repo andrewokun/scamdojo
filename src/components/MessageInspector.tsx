@@ -78,12 +78,12 @@ export function MessageInspector({
             data-flag-candidate={isRealFlag ? 'true' : 'false'}
             onClick={() => onToggleSegment(seg.id)}
             className={[
-              'inline text-left rounded-[var(--radius-control)] px-1 py-0.5 transition-colors break-words',
+              'inline text-left rounded-[var(--radius-control)] px-1.5 py-0.5 transition-colors break-words',
               'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink',
-              seg.looksLikeLink ? 'font-mono text-[0.92em] [overflow-wrap:anywhere]' : '',
+              seg.looksLikeLink ? 'font-mono text-[0.91em] [overflow-wrap:anywhere]' : '',
               isSelected
-                ? 'bg-accent text-accent-ink font-medium'
-                : 'bg-surface-muted/85 text-ink hover:bg-surface-hover underline decoration-dotted decoration-line-strong underline-offset-4',
+                ? 'bg-accent text-accent-ink font-medium btn-tactile'
+                : 'bg-surface-muted text-ink hover:bg-surface-hover underline decoration-dotted decoration-line-strong underline-offset-4',
             ].join(' ')}
           >
             {seg.text}
@@ -91,7 +91,7 @@ export function MessageInspector({
         );
       }
 
-      // Feedback phase: mark exact red flag spans with text labels (never hue alone)
+      // Feedback phase: exact red flag spans paired with explicit text labels (never hue alone)
       if (isFeedbackMode && isRealFlag) {
         const flag = message.redFlags[seg.flagIndex!];
         return (
@@ -99,13 +99,13 @@ export function MessageInspector({
             key={seg.id}
             title={`${RED_FLAG_LABELS[flag.type]}: ${flag.explanation}`}
             className={[
-              'inline rounded-[var(--radius-control)] px-1.5 py-0.5 border box-decoration-clone break-words',
+              'inline rounded-[var(--radius-control)] px-1.5 py-0.5 box-decoration-clone break-words',
               wasFound
-                ? 'bg-safe-tint border-safe text-ink font-medium'
-                : 'bg-accent-tint border-accent text-ink font-medium',
+                ? 'bg-safe-tint text-ink font-medium ring-1 ring-inset ring-safe/65'
+                : 'bg-accent-tint text-ink font-medium ring-1 ring-inset ring-accent/70',
             ].join(' ')}
           >
-            <span className={seg.looksLikeLink ? 'font-mono text-[0.92em] [overflow-wrap:anywhere]' : ''}>
+            <span className={seg.looksLikeLink ? 'font-mono text-[0.91em] [overflow-wrap:anywhere]' : ''}>
               {seg.text}
             </span>
             <span
@@ -126,9 +126,9 @@ export function MessageInspector({
         return (
           <span
             key={seg.id}
-            className="inline rounded-[var(--radius-control)] px-1 py-0.5 bg-surface-muted text-ink-muted line-through decoration-line-strong break-words box-decoration-clone"
+            className="inline rounded-[var(--radius-control)] px-1.5 py-0.5 bg-surface-muted text-ink-muted line-through decoration-line-strong break-words box-decoration-clone"
           >
-            <span className={seg.looksLikeLink ? 'font-mono text-[0.92em] [overflow-wrap:anywhere]' : ''}>
+            <span className={seg.looksLikeLink ? 'font-mono text-[0.91em] [overflow-wrap:anywhere]' : ''}>
               {seg.text}
             </span>
             <span className="ml-1 inline-block text-[0.75rem] text-ink-muted no-underline whitespace-nowrap">
@@ -144,7 +144,7 @@ export function MessageInspector({
           key={seg.id}
           className={
             seg.looksLikeLink
-              ? 'font-mono text-[0.92em] text-ink underline decoration-dotted decoration-line-strong underline-offset-4 [overflow-wrap:anywhere] select-text'
+              ? 'font-mono text-[0.91em] text-ink underline decoration-dotted decoration-line-strong underline-offset-4 [overflow-wrap:anywhere] select-text'
               : 'break-words'
           }
         >
@@ -158,13 +158,13 @@ export function MessageInspector({
     <article
       aria-label={`${channelLabel} message to inspect`}
       className={[
-        'w-full bg-surface border rounded-[var(--radius-panel)] overflow-hidden transition-colors',
-        isHighlightMode ? 'border-accent' : 'border-line',
+        'w-full plane-elevated rounded-[var(--radius-panel)] p-6 sm:p-9 lg:p-10 transition-[box-shadow]',
+        isHighlightMode ? 'ring-1 ring-accent/70' : '',
       ].join(' ')}
     >
-      {/* Clean unboxed message header */}
-      <div className="px-5 sm:px-6 py-3 bg-surface-muted/75 border-b border-line flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[0.875rem] font-medium text-ink">
+      {/* Level 2 channel context & Level 3 safety caption separated by open space */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-6">
+        <div className="flex items-center gap-2 text-[0.875rem] font-medium text-ink-secondary">
           <ChannelIcon className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.75} />
           <span>{channelLabel}</span>
           {message.difficultyLevel >= 2 && (
@@ -184,54 +184,52 @@ export function MessageInspector({
         </span>
       </div>
 
-      {/* Sender and subject metadata */}
-      <div className="px-5 sm:px-6 py-4 border-b border-line space-y-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+      {/* Sender + Subject grouped by proximity, separated from body by one quiet hairline */}
+      <div className="pb-7 border-b border-line space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5">
           <span className="text-[0.8125rem] font-medium text-ink-muted w-16 shrink-0">
             {senderLabel}
           </span>
-          <div className="text-[1rem] text-ink leading-[1.6] min-w-0 flex-1">
+          <div className="text-[0.96875rem] text-ink-secondary leading-[1.6] min-w-0 flex-1">
             {renderSegments(senderSegments)}
           </div>
         </div>
 
         {message.channel === 'email' && message.subject && (
-          <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5">
             <span className="text-[0.8125rem] font-medium text-ink-muted w-16 shrink-0">
               Subject
             </span>
-            <h2 className="font-display text-[1.2rem] sm:text-[1.35rem] font-semibold text-ink leading-[1.3] min-w-0 flex-1">
+            <h2 className="font-display text-[1.3rem] sm:text-[1.44rem] font-semibold text-ink leading-[1.3] tracking-tight min-w-0 flex-1">
               {renderSegments(subjectSegments)}
             </h2>
           </div>
         )}
       </div>
 
-      {/* Action instruction bar while selecting spans */}
+      {/* Inline guidance while marking suspicious spans (no nested chrome box) */}
       {isHighlightMode && (
-        <div
+        <p
           role="status"
-          className="px-5 sm:px-6 py-2.5 bg-accent-tint border-b border-line text-[0.875rem] text-ink flex flex-wrap items-center justify-between gap-2"
+          className="mt-6 text-[0.875rem] text-accent-text leading-relaxed"
         >
-          <span>
-            Select suspicious spans in the sender, subject, or body. Press Space or Enter to toggle a focused span.
-          </span>
-        </div>
+          Select suspicious words, sender details, or links below. Press Space or Enter to toggle a focused span.
+        </p>
       )}
 
-      {/* Message body */}
+      {/* Primary focus: generous reading measure and open line height */}
       <div
         className={[
-          'px-5 sm:px-6 py-6 sm:py-7 text-ink',
+          'pt-7 text-ink',
           isFeedbackMode || isHighlightMode
-            ? 'text-[1.0625rem] leading-[2.05] measure-reading'
+            ? 'text-[1.0625rem] leading-[2.15] measure-reading'
             : message.channel === 'email'
               ? 'text-[1.0625rem] leading-[1.72] measure-reading'
-              : 'text-[1.125rem] leading-[1.68] measure-reading',
+              : 'text-[1.125rem] leading-[1.7] measure-reading',
         ].join(' ')}
       >
         {message.channel === 'text' || message.channel === 'dm' ? (
-          <div className="p-4 sm:p-5 rounded-[var(--radius-panel)] bg-surface-muted/65 border border-line">
+          <div className="plane-recessed rounded-[var(--radius-panel)] p-6 sm:p-7">
             {renderSegments(bodySegments)}
           </div>
         ) : (

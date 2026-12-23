@@ -44,7 +44,7 @@ export function BeltTrack({
         aria-valuemax={100}
         aria-valuenow={pct}
         aria-label={nextBelt ? `Progress toward ${nextBelt.name}` : 'Top belt rank reached'}
-        className="w-full h-1.5 bg-surface-muted rounded-[var(--radius-swatch)] overflow-hidden"
+        className="w-full h-1.5 bg-surface-recessed rounded-[var(--radius-swatch)] overflow-hidden"
       >
         <div
           className="h-full transition-[transform] duration-200 origin-left"
@@ -55,11 +55,11 @@ export function BeltTrack({
         />
       </div>
 
-      <div className="grid grid-cols-6 gap-1.5 pt-1" aria-hidden="true">
+      <div className="grid grid-cols-6 gap-2.5 pt-2" aria-hidden="true">
         {BELT_RANKS.map((rank) => {
           const unlocked = rank.minScore <= currentBelt.minScore;
           return (
-            <div key={rank.id} className="space-y-1">
+            <div key={rank.id} className="space-y-1.5">
               <div
                 className="h-1.5 rounded-[var(--radius-swatch)]"
                 style={{

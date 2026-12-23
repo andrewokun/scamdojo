@@ -1,53 +1,97 @@
 # Scam Dojo
 
-Scam Dojo is a short browser game that trains people to spot modern, AI-written scams across text messages, emails, and direct messages.
+Scam Dojo is a browser training game built for the **ForgeHacks December 2026 (AI + Cybersecurity)** track. It helps everyday users practice spotting modern, AI-written scams across SMS, email, and direct messages without risking exposure to real phishing links.
+
+> **Track & Originality Note:** Built during **ForgeHacks December 2026 (Dec 20–27, 2026)** specifically for the **AI + Cybersecurity** track. It is an original project created for this event and is not a previously submitted hackathon project.
 
 ## The problem
 
-Polished writing used to be a rough sign that a message was legitimate. Today, attackers use AI to write calm, well-formatted emails, delivery alerts, and coworker messages with very few typos. People need low-risk practice slowing down, checking the sender address, noticing subtle urgency, and reading links before clicking.
+Typos and broken grammar used to be an easy clue that a message was fraudulent. Today, attackers use language models to write calm, polite, error-free delivery alerts, payroll notices, and coworker DMs. People need fast, low-risk repetition learning what actually matters: sender domains, subtle urgency, payment or passcode requests, and lookalike URLs.
 
 ## How Scam Dojo works
 
-- Each round contains **8 messages** mixing texts, emails, and direct messages, with both scams and legitimate notes.
-- Pick **Scam** or **Legit** using buttons or keyboard shortcuts (`S` and `L`).
-- When you pick **Scam**, click or tap every suspicious part inside the sender line, subject, or message body. Links are rendered as plain text and cannot be clicked.
-- After submitting, Scam Dojo stamps the result, highlights the real red flags with one plain-sentence explanation each, or explains what makes a legitimate message trustworthy.
-- Scoring rewards accurate verdicts (`+100`) and each red flag spotted (`+40`), and subtracts points for wrong clicks (`-15`). Points drive your belt rank from White belt up to Black belt.
+- Opens directly into an **8-message playable round** mixing SMS, email, and direct messages across scam and legitimate notes.
+- Choose **Scam** (`S`) or **Legit** (`L`) using buttons or keyboard shortcuts.
+- When marking **Scam**, select the exact suspicious phrases inside the sender line, subject, or message body (`Space` or `Enter` toggles a focused span).
+- Every link and address is rendered as plain, non-clickable monospace text strictly restricted to synthetic `.example` domains.
+- Feedback explains each red flag with one plain sentence (or explains why a legitimate message is trustworthy), awards points (`+100` verdict, `+40` per flag found, `-15` false-positive click), updates streak and belt rank (White through Black), and finishes with a six-category coaching report.
+- Clicking **Scam Dojo** in the header opens a calm overview screen with an annotated sample email.
 
-## How AI is used
+## Architecture
 
-- All AI calls run strictly on the server inside `server.ts` using the `OPENROUTER_API_KEY` environment variable against OpenRouter (`https://openrouter.ai/api/v1/chat/completions`). The key is never sent to the browser.
-- The server is locked to zero-cost free-tier models only (`google/gemma-4-26b-a4b-it:free`, `google/gemma-4-31b-it:free`, and `openrouter/free` as automatic free fallback). Every model ID is enforced to end in `:free` or equal `openrouter/free` so paid models are never called, with output capped at 2,000 tokens per batch.
-- Every generated batch requests JSON output and is validated on the server to confirm exact verbatim quotes, valid red-flag categories, and safe placeholder domains ending in `.example`. Invalid responses trigger one automatic retry.
-- Adaptive difficulty runs both **inside a round** and **across rounds**. After Message 4, Scam Dojo sends the red-flag types you missed to generate Messages 5 through 8 using those same tactics more often and more subtly.
-- If `OPENROUTER_API_KEY` is missing, rejected, unreachable, or hits a free-tier rate limit, the server transparently serves curated built-in sample messages from `src/server/sampleMessages.ts` and notifies the player in the UI.
-- Requests to `/api/round` are rate-limited per visitor with a sliding window limiter (12 requests per minute).
+```mermaid
+flowchart LR
+  U[Browser Client<br/>React 19 + Vite + Tailwind] -->|1. GET /api/session| S[Express Security Gateway<br/>server.ts]
+  S -->|Short-lived HMAC nonce| U
+  U -->|2. POST /api/round<br/>X-Dojo-Nonce + focusTypes| S
+  S --> G[Origin Check · 4 KB JSON Cap<br/>parseRoundRequest · RequestCostGuard]
+  G -->|Pass| AI[OpenRouter Free-Tier Models<br/>nvidia/nemotron-3.5-super-vl:free<br/>openrouter/free · gemma-4-26b-a4b-it:free]
+  AI -->|JSON output| V[Validator & Sanitizer<br/>src/server/validation.ts]
+  V -->|Verbatim quotes + .example only| U
+  AI -.->|Timeout / 429 / validation failure| F[Curated Local Sample Deck<br/>src/server/sampleMessages.ts]
+  V -.->|Reject unsafe output after 1 retry| F
+  F -->|Neutralized fallback batch| U
+```
 
-## Safety and privacy
+## How AI is used (beyond a wrapper)
 
-- No sign-in and no personal data collection.
-- All organizations, people, phone numbers (`555-01xx`), and domains (`.example`) are fictional.
-- Links inside messages are never rendered as clickable `<a>` tags.
+Rather than forwarding user prompts to a model and displaying raw text, Scam Dojo wraps generation inside a closed, verified training loop:
 
-## Running locally
+1. **Adaptive difficulty inside and across rounds:** After Message 4 of an 8-message round, `getAdaptiveFocus()` summarizes the player's missed categories (`urgency`, `fake_link`, `impersonation`, `money_or_codes`, `too_good_to_be_true`, `unusual_sender`) and subtlety tier (`1` to `3`), then requests Messages 5–8 targeting those exact blind spots.
+2. **Strict schema & runtime validation:** `parseRoundRequest()` rejects unknown fields, prototype keys, out-of-range counts, and invalid IDs before any upstream call. `validateGeneratedMessages()` enforces length caps, channel enums, boolean flags, and safe output structures.
+3. **Verbatim quote grounding:** Every AI-generated `redFlag.quote` must exist character-for-character inside that message's `sender`, `subject`, or `body` so the UI highlights exact, grounded text spans instead of hallucinated summaries.
+4. **Synthetic `.example` safety allowlist:** `hasUnsafeExternalDomain()` and `hasDangerousMarkupOrScheme()` reject any URL host, email domain, or bare domain-like token that does not end in `.example`, as well as IPv4/IPv6/localhost URLs, `javascript:`/`data:`/`vbscript:` schemes, active HTML tags, inline event handlers, and BiDi/zero-width control characters.
+5. **Free-tier lock & bounded retries:** `server.ts` enforces `isStrictlyFreeModelId()` (`openrouter/free` or `:free` models only: `nvidia/nemotron-3.5-super-vl:free`, `openrouter/free`, `google/gemma-4-26b-a4b-it:free`), caps output at 2,000 tokens, sets a 12-second timeout, and allows at most 1 retry (2 total attempts) with a 60-second cooldown after `429`/`402`.
+6. **Graceful offline & fallback deck:** When `OPENROUTER_API_KEY` is missing, rate-limited, or returns invalid output, Scam Dojo transparently serves adaptive rounds from `src/server/sampleMessages.ts` with an understated inline notice (`AI Is Unavailable at this time. Now using an existing set of questions.`).
+
+## Security, privacy, and compliance
+
+- **Server-only secrets:** `OPENROUTER_API_KEY` is read strictly on the server inside `server.ts` and never appears in client bundles (`npm run security:check` enforces this against `dist/` and `src/`).
+- **Abuse & cost controls:** Same-origin check (`Origin` and `Sec-Fetch-Site`), short-lived HMAC-SHA256 `X-Dojo-Nonce` tokens (`src/server/nonce.ts`), `4kb` strict JSON limit, and `RequestCostGuard` (`8/min` per HMAC-hashed visitor, `60/min` global, `1` concurrent in-flight lock, `1.5s` spacing) backed by a bounded, pluggable `RateLimitStore` (`src/server/rateLimit.ts`).
+- **Hardened headers:** `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP, CORP, `Cache-Control: no-store` on `/api/*`, plus `X-Frame-Options: DENY` and HSTS in standalone production (`vercel.json`).
+- **No PII or external media:** Zero accounts, zero `localStorage`/`sessionStorage` usage, zero clickable `<a>` links inside message content, fictional names and `555-01xx` numbers only, and procedural Web Audio API sound effects (`src/game/sound.ts`) with no copyrighted audio or stock imagery.
+
+## Local setup
 
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env` and add your OpenRouter API key (optional; without it, Scam Dojo uses the built-in practice deck):
+2. Copy `.env.example` to `.env` (optional: without `OPENROUTER_API_KEY`, the app runs on the built-in practice deck):
    ```bash
    cp .env.example .env
    ```
-3. Start the development server on port 3000:
+3. Start the dev server on `http://localhost:3000`:
    ```bash
    npm run dev
    ```
-4. Run unit tests:
-   ```bash
-   npx --yes tsx --test src/game/rules.test.ts src/server/validation.test.ts
-   ```
-5. Build for production:
-   ```bash
-   npm run build
-   ```
+
+## Scripts and verification
+
+```bash
+npm run lint           # TypeScript type-check (tsc --noEmit)
+npm test               # Unit & security validation tests (node:test)
+npm run build          # Production Vite build (sourcemaps disabled)
+npm run security:check # Scans dist/ and src/ for leaked secrets, source maps, and unsafe DOM sinks
+```
+
+## Deployment (Vercel / Node)
+
+Set these server-only environment variables in your host (never prefix with `VITE_`):
+
+- `OPENROUTER_API_KEY`: Free-tier / `$0` capped OpenRouter key.
+- `APP_URL`: Exact production origin (for example `https://your-app.vercel.app`).
+- `ROUND_SIGNING_SECRET`: Random 32+ byte string (`openssl rand -base64 32`) shared across instances.
+- `TRUST_PROXY_HOPS`: Set to `1` behind a single trusted reverse proxy/CDN.
+
+`vercel.json` ships production security headers (`X-Frame-Options: DENY`, strict `Content-Security-Policy`, HSTS, and `Cache-Control: no-store` on `/api/*`). For high-traffic multi-instance serverless deployments, swap `MemoryRateLimitStore` in `src/server/rateLimit.ts` for Redis or Vercel KV.
+
+> **Private repository note:** If your GitHub repository is private for judging, add **`team@forgehacks.dev`** as a collaborator before the submission deadline.
+
+## ForgeHacks build changelog (Dec 20–27, 2026)
+
+- Built core 8-message inspection game across SMS, email, and DMs with verbatim span highlighting, keyboard navigation, scoring, streaks, belt ranks, and 6-category coaching report.
+- Implemented server-only OpenRouter free-tier generation with in-round adaptive difficulty, strict `.example` domain allowlisting, verbatim quote grounding, capped retries, and curated fallback deck.
+- Performed full security audit and hardening pass (CSP/security headers, HMAC session nonces, bounded sliding-window rate limiting + duplicate-request guard, `4kb` body cap, `sourcemap: false`, `scripts/security-check.ts`).
+- Rebuilt UI in a grayscale-first dark slate design system with top-down lighting, generous whitespace, and WCAG AA contrast; added React `ErrorBoundary`, overview screen, and `npm test` script.
+- Removed unused starter assets.
